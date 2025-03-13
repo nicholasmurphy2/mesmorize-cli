@@ -1,0 +1,7 @@
+app.properties
+.project
+.classpath
+target
+.settings
+.vscode
+.idea
