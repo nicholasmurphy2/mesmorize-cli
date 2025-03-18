@@ -4,11 +4,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
 
-public class ResourceManager {
+public class PropertyManager {
 
     private Properties properties;
 
-    public ResourceManager() {
+    public PropertyManager() {
         InputStream s = App.class.getClassLoader().getResourceAsStream("app.properties");
         if (s == null) {
             throw new RuntimeException("unable to load app.properties");

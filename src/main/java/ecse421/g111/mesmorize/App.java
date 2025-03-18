@@ -5,7 +5,7 @@ import java.util.Scanner;
 
 public class App {
 
-    private final ResourceManager resourceManager;
+    private final PropertyManager resourceManager;
     private final API api;
 
     public static void main(String[] args) {
@@ -14,7 +14,7 @@ public class App {
     }
 
     public App() {
-        this.resourceManager = new ResourceManager();
+        this.resourceManager = new PropertyManager();
         this.api = new API(new Database(resourceManager));
     }
 
@@ -22,8 +22,19 @@ public class App {
         Scanner scanner = new Scanner(System.in);
         Menu menu = new Menu(scanner);
         outer: while (true) {
-            int option = menu.prompt();
+            Account principal = this.api.principal();
+            if (principal == null) {
+                Credentials creds = menu.login();
+                principal = api.login(creds);
+                if (principal != null) {
+                    System.out.println("Account: " + principal.email());
+                } else {
+                    System.out.println("Account does not exist or password is invalid");
+                    continue;
+                }
+            }
 
+            int option = menu.prompt();
             switch (option) {
                 case 1:
                     List<String> emails = api.allEmails();
@@ -35,6 +46,10 @@ public class App {
                     System.out.println("Hello World!");
                     break;
                 case 3:
+                    System.out.println("Logging out...");
+                    api.logout();
+                    break;
+                case 4:
                     System.out.println("Exiting. Thank you.");
                     break outer;
                 default:

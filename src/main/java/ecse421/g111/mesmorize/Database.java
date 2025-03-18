@@ -9,7 +9,7 @@ public class Database {
     private String username;
     private String password;
 
-    public Database(ResourceManager resourceManager) {
+    public Database(PropertyManager resourceManager) {
         this.url = resourceManager.getProperty("database.url");
         this.username = resourceManager.getProperty("database.username");
         this.password = resourceManager.getProperty("database.password");

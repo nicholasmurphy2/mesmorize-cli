@@ -13,7 +13,7 @@ ssh -L 50000:localhost:50000 cs421g111@winter2025-comp421.cs.mcgill.ca
 
 Ensure the variables in ./src/main/resources/app.properties are set
 
->Note: the host in `database.url` is localhost, not cs421g111...
+>Note: the host in `database.url` is localhost, not cs421g111... This is because of the ssh tunnel.
 
 ### Execution while developing
 
