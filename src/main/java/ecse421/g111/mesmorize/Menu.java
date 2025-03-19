@@ -12,8 +12,9 @@ public class Menu {
             .append("----------- MENU -----------\n")
             .append("(1) View All Account Emails\n")
             .append("(2) Print hello world\n")
-            .append("(3) Logout\n")
-            .append("(4) Exit\n")
+            .append("(3) Search item in folder\n")
+            .append("(6) Logout\n")
+            .append("(7) Exit\n")
             .append("----------------------------\n")
             .toString();
 
@@ -39,5 +40,19 @@ public class Menu {
         System.out.print("Password: ");
         String password = new String(console.readPassword());
         return new Credentials(email, password);
+    }
+
+    public int promptId(String prompt) {
+        System.out.print(prompt);
+        int id = scanner.nextInt();
+        System.out.println();
+        return id;
+    }
+
+    public String promptString(String prompt) {
+        System.out.print(prompt);
+        String str = scanner.nextLine();
+        System.out.println();
+        return str;
     }
 }
