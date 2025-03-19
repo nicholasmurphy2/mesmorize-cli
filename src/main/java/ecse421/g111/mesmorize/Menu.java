@@ -30,7 +30,7 @@ public class Menu {
         System.out.println(menu);
         System.out.print("Option: ");
         int option = scanner.nextInt();
-        System.out.println();
+        scanner.nextLine();
         return option;
     }
 
@@ -45,7 +45,7 @@ public class Menu {
     public int promptId(String prompt) {
         System.out.print(prompt);
         int id = scanner.nextInt();
-        System.out.println();
+        scanner.nextLine();
         return id;
     }
 
