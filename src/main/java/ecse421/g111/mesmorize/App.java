@@ -46,10 +46,25 @@ public class App {
                     System.out.println("Hello World!");
                     break;
                 case 3:
+                    //TODO: SEE AVAILABLE FOLDERS
+                    int folderId = menu.promptId("Enter folder ID: ");
+                    String keyword = menu.promptString("Enter search keyword: ");
+            
+                    List<StudyItem> items = api.searchStudyItems(folderId, keyword);
+                    if (items.isEmpty()) {
+                        System.out.println("No study items found.");
+                    } else {
+                        System.out.println("Study Items:");
+                        for (StudyItem item : items) {
+                            System.out.println(item.toString());
+                        }
+                    }
+                    break;
+                case 6:
                     System.out.println("Logging out...");
                     api.logout();
                     break;
-                case 4:
+                case 7:
                     System.out.println("Exiting. Thank you.");
                     break outer;
                 default:
