@@ -44,7 +44,7 @@ public class API {
             return this.principal;
         } catch (SQLException e) {
             e.printStackTrace();
-            throw new RuntimeException("unable to test");
+            throw new RuntimeException("unable to fetch accounts");
         }
     }
 
