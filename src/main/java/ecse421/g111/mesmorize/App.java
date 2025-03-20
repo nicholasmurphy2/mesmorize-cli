@@ -43,7 +43,27 @@ public class App {
                     }
                     break;
                 case 2:
-                    System.out.println("Hello World!");
+                    //TODO: SEE AVAILABLE FOLDERS
+                    int itemId = menu.promptId("Enter item ID: ");
+                    int editItemOption = menu.promptEditItem();
+                    switch (editItemOption) {
+                        case 1:
+                            api.deleteItem(itemId);
+                            break;
+                        case 2:
+                            String newName = menu.promptString("Enter new name: ");
+                            api.editItemName(itemId, newName);
+                            break;
+                        case 3:
+                            String newDescription = menu.promptString("Enter new description: ");
+                            api.editItemDescription(itemId, newDescription);
+                            break;
+                        case 4:
+                            break;
+                        default:
+                            System.out.println("Invalid option " + editItemOption);
+                            break;
+                    }
                     break;
                 case 3:
                     //TODO: SEE AVAILABLE FOLDERS
