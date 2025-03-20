@@ -1,10 +1,12 @@
 package ecse421.g111.mesmorize;
 
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -74,37 +76,36 @@ public class API {
     public List<StudyItem> searchStudyItems(int folderId, String searchQuery) {
         List<StudyItem> studyItems = new ArrayList<>();
         String sqlQueryString = """
-            WITH all_folder (id, level) AS (
-                SELECT id, 1 AS level
-                FROM folders
-                WHERE id = ?
-                UNION ALL
-                SELECT f.id, af.level + 1
-                FROM folders f, all_folder af
-                WHERE f.parent_folder_id = af.id AND af.level < 5
-            )
-            SELECT si.id, si.folder_id, si.name, si.description
-            FROM study_items si
-            JOIN all_folder af ON si.folder_id = af.id
-            JOIN folders f ON si.folder_id = f.id
-            JOIN accounts a ON f.account_email = a.email
-            WHERE a.email = ?
-            AND si.name LIKE ?;
-        """;
+                    WITH all_folder (id, level) AS (
+                        SELECT id, 1 AS level
+                        FROM folders
+                        WHERE id = ?
+                        UNION ALL
+                        SELECT f.id, af.level + 1
+                        FROM folders f, all_folder af
+                        WHERE f.parent_folder_id = af.id AND af.level < 5
+                    )
+                    SELECT si.id, si.folder_id, si.name, si.description
+                    FROM study_items si
+                    JOIN all_folder af ON si.folder_id = af.id
+                    JOIN folders f ON si.folder_id = f.id
+                    JOIN accounts a ON f.account_email = a.email
+                    WHERE a.email = ?
+                    AND si.name LIKE ?;
+                """;
         try (
-            Connection conn = db.getConnection();
-            PreparedStatement stmt = conn.prepareStatement(sqlQueryString)) 
-        {
+                Connection conn = db.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sqlQueryString)) {
             stmt.setInt(1, folderId);
             stmt.setString(2, principal.email());
-            stmt.setString(3, "%"+searchQuery+"%");
+            stmt.setString(3, "%" + searchQuery + "%");
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
                     int id = rs.getInt("id");
                     int folder = rs.getInt("folder_id");
                     String name = rs.getString("name");
                     String description = rs.getString("description");
-    
+
                     studyItems.add(new StudyItem(id, folder, name, description));
                 }
             }
@@ -117,12 +118,12 @@ public class API {
 
     public void deleteItem(int itemId) {
         String[] sqlQueriesString = {
-            "DELETE FROM labels WHERE item_id = ?",
-            "DELETE FROM group_shared_study_item WHERE item_id = ?",
-            "DELETE FROM study_items_practiced WHERE item_id = ?",
-            "DELETE FROM internal_content WHERE item_id = ?",
-            "DELETE FROM external_content WHERE item_id = ?",
-            "DELETE FROM study_items WHERE id = ?"
+                "DELETE FROM labels WHERE item_id = ?",
+                "DELETE FROM group_shared_study_item WHERE item_id = ?",
+                "DELETE FROM study_items_practiced WHERE item_id = ?",
+                "DELETE FROM internal_content WHERE item_id = ?",
+                "DELETE FROM external_content WHERE item_id = ?",
+                "DELETE FROM study_items WHERE id = ?"
         };
         try (Connection conn = db.getConnection()) {
             for (String sqlQuery : sqlQueriesString) {
@@ -144,17 +145,16 @@ public class API {
 
     public void editItemName(int itemId, String newName) {
         String sqlQueryString = """
-            UPDATE study_items
-            SET name = ?
-            WHERE id = ?
-        """;
+                    UPDATE study_items
+                    SET name = ?
+                    WHERE id = ?
+                """;
         try (
-            Connection conn = db.getConnection();
-            PreparedStatement stmt = conn.prepareStatement(sqlQueryString)) 
-        {
+                Connection conn = db.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sqlQueryString)) {
             stmt.setString(1, newName);
             stmt.setInt(2, itemId);
-    
+
             int affectedRows = stmt.executeUpdate();
             if (affectedRows > 0) {
                 System.out.println("Successfully updated study item name.");
@@ -169,17 +169,16 @@ public class API {
 
     public void editItemDescription(int itemId, String newDescription) {
         String sqlQueryString = """
-            UPDATE study_items
-            SET description = ?
-            WHERE id = ?
-        """;
+                    UPDATE study_items
+                    SET description = ?
+                    WHERE id = ?
+                """;
         try (
-            Connection conn = db.getConnection();
-            PreparedStatement stmt = conn.prepareStatement(sqlQueryString)) 
-        {
+                Connection conn = db.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sqlQueryString)) {
             stmt.setString(1, newDescription);
             stmt.setInt(2, itemId);
-    
+
             int affectedRows = stmt.executeUpdate();
             if (affectedRows > 0) {
                 System.out.println("Successfully updated study item description.");
@@ -189,6 +188,57 @@ public class API {
         } catch (SQLException e) {
             e.printStackTrace();
             throw new RuntimeException("Unable to edit study item name");
+        }
+    }
+
+    public void createSession(String name, List<Integer> itemIds) {
+        try (Connection conn = db.getConnection();
+                PreparedStatement createSession = conn
+                        .prepareStatement("INSERT INTO PRACTICE_SESSIONS VALUES (?, NULL, ?, ?, 0.0)");
+                PreparedStatement createParticipation = conn
+                        .prepareStatement("INSERT INTO PRACTICE_PARTICIPATIONS VALUES (?, ?)");
+                PreparedStatement createStudyItemPracticed = conn
+                        .prepareStatement("INSERT INTO STUDY_ITEMS_PRACTICED VALUES (?, ?)")
+
+        ) {
+            conn.setAutoCommit(false);
+            int sessionId = generateID("PRACTICE_SESSIONS");
+            createSession.setInt(1, sessionId);
+            createSession.setString(2, name);
+            Instant now = Instant.now();
+            Date created = new Date(now.toEpochMilli());
+            createSession.setDate(3, created);
+            createSession.executeUpdate();
+
+            createParticipation.setInt(1, sessionId);
+            createParticipation.setString(2, principal.email());
+            createParticipation.executeUpdate();
+
+            for (int itemId : itemIds) {
+                createStudyItemPracticed.setInt(1, sessionId);
+                createStudyItemPracticed.setInt(2, itemId);
+                createStudyItemPracticed.executeUpdate();
+            }
+            conn.commit();
+        } catch (SQLException e) {
+            throw new RuntimeException(e.getMessage());
+        }
+    }
+
+    public int generateID(String table) {
+        String query = "SELECT MAX(id) as last_id FROM " + table;
+        try (
+                Connection conn = db.getConnection();
+                Statement stmt = conn.createStatement();
+                ResultSet rs = stmt.executeQuery(query)) {
+
+            if (!rs.next()) {
+                throw new RuntimeException();
+            }
+
+            return rs.getInt("last_id") + 1;
+        } catch (SQLException e) {
+            throw new RuntimeException(e.getMessage());
         }
     }
 }
