@@ -115,4 +115,80 @@ public class API {
         return studyItems;
     }
 
+    public void deleteItem(int itemId) {
+        String[] sqlQueriesString = {
+            "DELETE FROM labels WHERE item_id = ?",
+            "DELETE FROM group_shared_study_item WHERE item_id = ?",
+            "DELETE FROM study_items_practiced WHERE item_id = ?",
+            "DELETE FROM internal_content WHERE item_id = ?",
+            "DELETE FROM external_content WHERE item_id = ?",
+            "DELETE FROM study_items WHERE id = ?"
+        };
+        try (Connection conn = db.getConnection()) {
+            for (String sqlQuery : sqlQueriesString) {
+                try (PreparedStatement stmt = conn.prepareStatement(sqlQuery)) {
+                    stmt.setInt(1, itemId);
+                    int rows = stmt.executeUpdate();
+                    System.out.println("Completed query: " + sqlQuery + " ---- Deleted " + rows + " rows");
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                    throw new RuntimeException("Unable to delete study item related record for query: " + sqlQuery);
+                }
+            }
+            System.out.println("Successfully deleted study item and all related records.");
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Unable to delete study item");
+        }
+    }
+
+    public void editItemName(int itemId, String newName) {
+        String sqlQueryString = """
+            UPDATE study_items
+            SET name = ?
+            WHERE id = ?
+        """;
+        try (
+            Connection conn = db.getConnection();
+            PreparedStatement stmt = conn.prepareStatement(sqlQueryString)) 
+        {
+            stmt.setString(1, newName);
+            stmt.setInt(2, itemId);
+    
+            int affectedRows = stmt.executeUpdate();
+            if (affectedRows > 0) {
+                System.out.println("Successfully updated study item name.");
+            } else {
+                System.out.println("No study item found with the given ID.");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Unable to edit study item name");
+        }
+    }
+
+    public void editItemDescription(int itemId, String newDescription) {
+        String sqlQueryString = """
+            UPDATE study_items
+            SET description = ?
+            WHERE id = ?
+        """;
+        try (
+            Connection conn = db.getConnection();
+            PreparedStatement stmt = conn.prepareStatement(sqlQueryString)) 
+        {
+            stmt.setString(1, newDescription);
+            stmt.setInt(2, itemId);
+    
+            int affectedRows = stmt.executeUpdate();
+            if (affectedRows > 0) {
+                System.out.println("Successfully updated study item description.");
+            } else {
+                System.out.println("No study item found with the given ID.");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Unable to edit study item name");
+        }
+    }
 }
