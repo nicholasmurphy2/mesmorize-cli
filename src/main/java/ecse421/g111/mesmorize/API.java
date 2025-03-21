@@ -225,7 +225,7 @@ public class API {
         }
     }
 
-    public int generateID(String table) {
+    private int generateID(String table) {
         String query = "SELECT MAX(id) as last_id FROM " + table;
         try (
                 Connection conn = db.getConnection();
@@ -245,23 +245,21 @@ public class API {
     public List<Folder> getFoldersForUser() {
         List<Folder> folders = new ArrayList<>();
         String sqlQueryString = """
-            SELECT id, name, parent_folder_id 
-            FROM folders 
-            WHERE account_email = ?
-        """;
+                    SELECT id, name, parent_folder_id
+                    FROM folders
+                    WHERE account_email = ?
+                """;
 
         try (
-            Connection conn = db.getConnection();
-            PreparedStatement stmt = conn.prepareStatement(sqlQueryString)
-        ) {
+                Connection conn = db.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sqlQueryString)) {
             stmt.setString(1, principal.email());
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
                     folders.add(new Folder(
-                        rs.getInt("id"),
-                        rs.getString("name"),
-                        rs.getObject("parent_folder_id") != null ? rs.getInt("parent_folder_id") : null
-                    ));
+                            rs.getInt("id"),
+                            rs.getString("name"),
+                            rs.getObject("parent_folder_id") != null ? rs.getInt("parent_folder_id") : null));
                 }
             }
         } catch (SQLException e) {
@@ -273,33 +271,51 @@ public class API {
     public List<StudyItem> getStudyItemsForUser() {
         List<StudyItem> studyItems = new ArrayList<>();
         String sqlQueryString = """
-        SELECT id, folder_id, name, description 
-        FROM study_items 
-        WHERE folder_id IN (
-            SELECT id 
-            FROM folders 
-            WHERE account_email = ?
-        )
-        """;
+                SELECT id, folder_id, name, description
+                FROM study_items
+                WHERE folder_id IN (
+                    SELECT id
+                    FROM folders
+                    WHERE account_email = ?
+                )
+                """;
 
         try (
-            Connection conn = db.getConnection();
-            PreparedStatement stmt = conn.prepareStatement(sqlQueryString)
-        ) {
+                Connection conn = db.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sqlQueryString)) {
             stmt.setString(1, principal.email());
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
                     studyItems.add(new StudyItem(
-                        rs.getInt("id"),
-                        rs.getInt("folder_id"),
-                        rs.getString("name"),
-                        rs.getString("description")
-                    ));
+                            rs.getInt("id"),
+                            rs.getInt("folder_id"),
+                            rs.getString("name"),
+                            rs.getString("description")));
                 }
             }
         } catch (SQLException e) {
             e.printStackTrace();
         }
         return studyItems;
+    }
+
+    public void createStudyItem(int folderId, String name, String description) {
+        try (
+                Connection conn = db.getConnection();
+                PreparedStatement createItem = conn
+                        .prepareStatement("INSERT INTO STUDY_ITEMS VALUES (?, ?, ?, ?, ?)")) {
+            int id = generateID("STUDY_ITEMS");
+            createItem.setInt(1, id);
+            createItem.setInt(2, folderId);
+            createItem.setString(3, name);
+            createItem.setString(4, description);
+            Instant now = Instant.now();
+            Date created = new Date(now.toEpochMilli());
+            createItem.setDate(5, created);
+            createItem.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException(e.getMessage());
+        }
     }
 }

@@ -31,11 +31,7 @@ public class App {
             int option = prompt.menu();
             switch (option) {
                 case 1:
-                    // demo
-                    List<String> emails = api.allEmails();
-                    for (String email : emails) {
-                        System.out.println(email);
-                    }
+                    handleCreateStudyItem();
                     break;
                 case 2:
                     handleEditItem();
@@ -130,5 +126,14 @@ public class App {
         String name = prompt.string("Session name: ");
         api.createSession(name, List.of(500));
         System.out.println("Successfully created practice session " + name);
+    }
+
+    void handleCreateStudyItem() {
+        String name = prompt.string("Name: ");
+        String description = prompt.string("Description: ");
+        new Tree(api, false).printTree();
+        int folderId = prompt.id("Folder ID: ");
+        api.createStudyItem(folderId, name, description);
+        System.out.println("Successfully created study item " + name);
     }
 }

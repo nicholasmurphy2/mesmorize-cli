@@ -8,7 +8,7 @@ import java.util.Map;
 public class Tree {
     private final API api;
     private final boolean includeStudyItems;
-    
+
     private Map<Integer, List<Folder>> folderMap = new HashMap<>();
     private Map<Integer, List<StudyItem>> studyItemMap = new HashMap<>();
     private List<Folder> rootFolders = new ArrayList<>();

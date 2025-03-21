@@ -10,7 +10,7 @@ public class Prompt {
 
     private static final String menu = """
                 ----------- MENU -----------
-                (1) View All Account Emails
+                (1) Create Study Item
                 (2) Edit Item
                 (3) Search Item in Folder
                 (4) Create Practice Session
