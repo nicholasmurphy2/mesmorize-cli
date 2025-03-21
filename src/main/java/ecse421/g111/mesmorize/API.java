@@ -241,4 +241,65 @@ public class API {
             throw new RuntimeException(e.getMessage());
         }
     }
+
+    public List<Folder> getFoldersForUser() {
+        List<Folder> folders = new ArrayList<>();
+        String sqlQueryString = """
+            SELECT id, name, parent_folder_id 
+            FROM folders 
+            WHERE account_email = ?
+        """;
+
+        try (
+            Connection conn = db.getConnection();
+            PreparedStatement stmt = conn.prepareStatement(sqlQueryString)
+        ) {
+            stmt.setString(1, principal.email());
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    folders.add(new Folder(
+                        rs.getInt("id"),
+                        rs.getString("name"),
+                        rs.getObject("parent_folder_id") != null ? rs.getInt("parent_folder_id") : null
+                    ));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return folders;
+    }
+
+    public List<StudyItem> getStudyItemsForUser() {
+        List<StudyItem> studyItems = new ArrayList<>();
+        String sqlQueryString = """
+        SELECT id, folder_id, name, description 
+        FROM study_items 
+        WHERE folder_id IN (
+            SELECT id 
+            FROM folders 
+            WHERE account_email = ?
+        )
+        """;
+
+        try (
+            Connection conn = db.getConnection();
+            PreparedStatement stmt = conn.prepareStatement(sqlQueryString)
+        ) {
+            stmt.setString(1, principal.email());
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    studyItems.add(new StudyItem(
+                        rs.getInt("id"),
+                        rs.getInt("folder_id"),
+                        rs.getString("name"),
+                        rs.getString("description")
+                    ));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return studyItems;
+    }
 }

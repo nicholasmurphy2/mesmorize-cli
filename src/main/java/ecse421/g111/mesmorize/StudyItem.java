@@ -18,5 +18,21 @@ public class StudyItem {
         return String.format("ID: %d | Folder ID: %d | Name: %s | Description: %s",
                 id, folderId, name, description);
     }
+
+    public int getId() {
+        return this.id;
+    }
+
+    public int getFolderId() {
+        return this.folderId;
+    }
+
+    public String getName() {
+        return this.name;
+    }
+
+    public String getDescription() {
+        return this.description;
+    }
 }
 
