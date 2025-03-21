@@ -79,11 +79,12 @@ public class App {
                 System.out.println("Account does not exist or password is invalid");
             }
         }
-        return null;
+        return principal;
     }
 
     void handleEditItem() {
-        // TODO: SEE AVAILABLE FOLDERS
+        Tree tree = new Tree(api, true);
+        tree.printTree();
         int itemId = prompt.id("Enter item ID: ");
         int editItemOption = prompt.editMenu();
         switch (editItemOption) {
@@ -107,7 +108,8 @@ public class App {
     }
 
     void handleSearchItems() {
-        // TODO: SEE AVAILABLE FOLDERS
+        Tree tree = new Tree(api, false);
+        tree.printTree();
         int folderId = prompt.id("Enter folder ID: ");
         String keyword = prompt.string("Enter search keyword: ");
 
@@ -123,7 +125,8 @@ public class App {
     }
 
     void handleCreatePracticeSession() {
-        // TODO: get item ids
+        Tree tree = new Tree(api, true);
+        tree.printTree();
         String name = prompt.string("Session name: ");
         api.createSession(name, List.of(500));
         System.out.println("Successfully created practice session " + name);

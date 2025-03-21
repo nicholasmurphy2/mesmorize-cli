@@ -60,8 +60,8 @@ public class Prompt {
         System.out.print("Email: ");
         String email = scanner.next();
         System.out.print("Password: ");
-        String password = new String(console.readPassword());
-        // String password = scanner.next();
+        // String password = new String(console.readPassword());
+        String password = scanner.next();
         return new Credentials(email, password);
     }
 
