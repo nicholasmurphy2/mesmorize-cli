@@ -42,6 +42,9 @@ public class App {
                 case 4:
                     handleCreatePracticeSession();
                     break;
+                case 5:
+                    handleStudyItemRecommendation();
+                    break;
                 case 6:
                     System.out.println("Logging out...");
                     api.logout();
@@ -135,5 +138,10 @@ public class App {
         int folderId = prompt.id("Folder ID: ");
         api.createStudyItem(folderId, name, description);
         System.out.println("Successfully created study item " + name);
+    }
+
+    void handleStudyItemRecommendation() {
+        StudyItem item = api.recomendStudyItem();
+        System.out.println(item.toString());
     }
 }

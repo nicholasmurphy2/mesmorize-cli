@@ -14,6 +14,7 @@ public class Prompt {
                 (2) Edit Item
                 (3) Search Item in Folder
                 (4) Create Practice Session
+                (5) Get a Study Item Recommendation
                 (6) Logout
                 (7) Exit
                 ----------------------------

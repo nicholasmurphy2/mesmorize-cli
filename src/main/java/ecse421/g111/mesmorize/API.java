@@ -1,11 +1,13 @@
 package ecse421.g111.mesmorize;
 
+import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Types;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -315,6 +317,33 @@ public class API {
             createItem.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();
+            throw new RuntimeException(e.getMessage());
+        }
+    }
+
+    public StudyItem recomendStudyItem() {
+        try (
+                Connection conn = db.getConnection();
+                CallableStatement call = conn.prepareCall("{CALL RECOMMEND_STUDY_ITEM(?, NULL, ?, 3, ?)}");
+                PreparedStatement getItem = conn
+                        .prepareStatement("SELECT folder_id, name, description FROM STUDY_ITEMS WHERE id = ?")) {
+
+            call.setString(1, principal.email());
+            call.setBoolean(2, true);
+            call.registerOutParameter(3, Types.INTEGER);
+            call.execute();
+            int outputID = call.getInt(3);
+
+            getItem.setInt(1, outputID);
+            ResultSet rs = getItem.executeQuery();
+            if (!rs.next()) {
+                throw new RuntimeException("Unable to retrive study item");
+            }
+            String name = rs.getString("name");
+            String description = rs.getString("description");
+            int folderID = rs.getInt("folder_id");
+            return new StudyItem(outputID, folderID, name, description);
+        } catch (SQLException e) {
             throw new RuntimeException(e.getMessage());
         }
     }
