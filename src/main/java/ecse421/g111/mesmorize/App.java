@@ -126,8 +126,9 @@ public class App {
     void handleCreatePracticeSession() {
         Tree tree = new Tree(api, true);
         tree.printTree();
+        int itemId = prompt.id("Study Item ID: ");
         String name = prompt.string("Session name: ");
-        api.createSession(name, List.of(500));
+        api.createSession(name, List.of(itemId));
         System.out.println("Successfully created practice session " + name);
     }
 
