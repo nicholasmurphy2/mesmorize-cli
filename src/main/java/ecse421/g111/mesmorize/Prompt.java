@@ -33,7 +33,7 @@ public class Prompt {
         this.scanner = scanner;
         this.console = System.console();
         if (this.console == null) {
-            throw new RuntimeException("Console is not available.");
+            System.out.println("Console is not available.");
         }
     }
 

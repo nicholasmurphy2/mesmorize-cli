@@ -45,7 +45,7 @@ BEGIN
         )
         SELECT id, folder_id, name, description, last_practiced
         FROM items_not_practiced
-        ORDER BY last_practiced ASC
+        ORDER BY last_practiced ASC NULLS FIRST,
         FETCH FIRST size ROWS ONLY;
     
     DECLARE c2 CURSOR WITH RETURN TO CALLER FOR VALUES (v_id);

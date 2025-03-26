@@ -11,7 +11,7 @@ public class PropertyManager {
     public PropertyManager() {
         InputStream s = App.class.getClassLoader().getResourceAsStream("app.properties");
         if (s == null) {
-            throw new RuntimeException("unable to load app.properties");
+            System.out.println("unable to load app.properties");
         }
 
         Properties p = new Properties();
@@ -20,7 +20,7 @@ public class PropertyManager {
             this.properties = p;
         } catch (IOException e) {
             e.printStackTrace();
-            throw new RuntimeException("unable to load resources");
+            System.out.println("unable to load resources");
         }
     }
 

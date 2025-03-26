@@ -143,6 +143,10 @@ public class App {
 
     void handleStudyItemRecommendation() {
         StudyItem item = api.recomendStudyItem();
-        System.out.println(item.toString());
+        if (item == null) {
+            System.out.println("No study items found.");
+        } else {
+            System.out.println(item.toString());
+        }
     }
 }

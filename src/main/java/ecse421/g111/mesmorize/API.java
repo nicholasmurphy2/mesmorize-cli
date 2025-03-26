@@ -25,8 +25,7 @@ public class API {
     }
 
     public Account login(Credentials credentials) {
-        try (
-                Connection conn = db.getConnection();
+        try (Connection conn = db.getConnection();
                 PreparedStatement stmt = conn
                         .prepareStatement("SELECT email, password FROM ACCOUNTS WHERE email = ?")) {
 
@@ -48,7 +47,8 @@ public class API {
             return this.principal;
         } catch (SQLException e) {
             e.printStackTrace();
-            throw new RuntimeException("unable to fetch accounts");
+            System.out.println("unable to fetch accounts");
+            return null;
         }
     }
 
@@ -57,8 +57,7 @@ public class API {
     }
 
     public List<String> allEmails() {
-        try (
-                Connection conn = db.getConnection();
+        try (Connection conn = db.getConnection();
                 Statement stmt = conn.createStatement();
                 ResultSet rs = stmt.executeQuery("SELECT email FROM ACCOUNTS")) {
 
@@ -71,7 +70,8 @@ public class API {
             return emails;
         } catch (SQLException e) {
             e.printStackTrace();
-            throw new RuntimeException("unable to test");
+            System.out.println("unable to test");
+            return null;
         }
     }
 
@@ -95,8 +95,7 @@ public class API {
                     WHERE a.email = ?
                     AND si.name LIKE ?;
                 """;
-        try (
-                Connection conn = db.getConnection();
+        try (Connection conn = db.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sqlQueryString)) {
             stmt.setInt(1, folderId);
             stmt.setString(2, principal.email());
@@ -113,35 +112,35 @@ public class API {
             }
         } catch (SQLException e) {
             e.printStackTrace();
-            throw new RuntimeException("Unable to search for study items");
+            System.out.println("Unable to search for study items");
         }
         return studyItems;
     }
 
     public void deleteItem(int itemId) {
-        String[] sqlQueriesString = {
-                "DELETE FROM labels WHERE item_id = ?",
+        String[] sqlQueriesString = {"DELETE FROM labels WHERE item_id = ?",
                 "DELETE FROM group_shared_study_item WHERE item_id = ?",
                 "DELETE FROM study_items_practiced WHERE item_id = ?",
                 "DELETE FROM internal_content WHERE item_id = ?",
                 "DELETE FROM external_content WHERE item_id = ?",
-                "DELETE FROM study_items WHERE id = ?"
-        };
+                "DELETE FROM study_items WHERE id = ?"};
         try (Connection conn = db.getConnection()) {
             for (String sqlQuery : sqlQueriesString) {
                 try (PreparedStatement stmt = conn.prepareStatement(sqlQuery)) {
                     stmt.setInt(1, itemId);
                     int rows = stmt.executeUpdate();
-                    System.out.println("Completed query: " + sqlQuery + " ---- Deleted " + rows + " rows");
+                    System.out.println(
+                            "Completed query: " + sqlQuery + " ---- Deleted " + rows + " rows");
                 } catch (SQLException e) {
                     e.printStackTrace();
-                    throw new RuntimeException("Unable to delete study item related record for query: " + sqlQuery);
+                    System.out.println(
+                            "Unable to delete study item related record for query: " + sqlQuery);
                 }
             }
             System.out.println("Successfully deleted study item and all related records.");
         } catch (SQLException e) {
             e.printStackTrace();
-            throw new RuntimeException("Unable to delete study item");
+            System.out.println("Unable to delete study item");
         }
     }
 
@@ -151,8 +150,7 @@ public class API {
                     SET name = ?
                     WHERE id = ?
                 """;
-        try (
-                Connection conn = db.getConnection();
+        try (Connection conn = db.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sqlQueryString)) {
             stmt.setString(1, newName);
             stmt.setInt(2, itemId);
@@ -165,7 +163,7 @@ public class API {
             }
         } catch (SQLException e) {
             e.printStackTrace();
-            throw new RuntimeException("Unable to edit study item name");
+            System.out.println("Unable to edit study item name");
         }
     }
 
@@ -175,8 +173,7 @@ public class API {
                     SET description = ?
                     WHERE id = ?
                 """;
-        try (
-                Connection conn = db.getConnection();
+        try (Connection conn = db.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sqlQueryString)) {
             stmt.setString(1, newDescription);
             stmt.setInt(2, itemId);
@@ -189,18 +186,18 @@ public class API {
             }
         } catch (SQLException e) {
             e.printStackTrace();
-            throw new RuntimeException("Unable to edit study item name");
+            System.out.println("Unable to edit study item name");
         }
     }
 
     public void createSession(String name, List<Integer> itemIds) {
         try (Connection conn = db.getConnection();
-                PreparedStatement createSession = conn
-                        .prepareStatement("INSERT INTO PRACTICE_SESSIONS VALUES (?, NULL, ?, ?, 0.0)");
-                PreparedStatement createParticipation = conn
-                        .prepareStatement("INSERT INTO PRACTICE_PARTICIPATIONS VALUES (?, ?)");
-                PreparedStatement createStudyItemPracticed = conn
-                        .prepareStatement("INSERT INTO STUDY_ITEMS_PRACTICED VALUES (?, ?)")
+                PreparedStatement createSession = conn.prepareStatement(
+                        "INSERT INTO PRACTICE_SESSIONS VALUES (?, NULL, ?, ?, 0.0)");
+                PreparedStatement createParticipation =
+                        conn.prepareStatement("INSERT INTO PRACTICE_PARTICIPATIONS VALUES (?, ?)");
+                PreparedStatement createStudyItemPracticed =
+                        conn.prepareStatement("INSERT INTO STUDY_ITEMS_PRACTICED VALUES (?, ?)")
 
         ) {
             conn.setAutoCommit(false);
@@ -223,24 +220,24 @@ public class API {
             }
             conn.commit();
         } catch (SQLException e) {
-            throw new RuntimeException(e.getMessage());
+            System.out.println(e.getMessage());
         }
     }
 
     private int generateID(String table) {
         String query = "SELECT MAX(id) as last_id FROM " + table;
-        try (
-                Connection conn = db.getConnection();
+        try (Connection conn = db.getConnection();
                 Statement stmt = conn.createStatement();
                 ResultSet rs = stmt.executeQuery(query)) {
 
             if (!rs.next()) {
-                throw new RuntimeException();
+                System.out.println();
             }
 
             return rs.getInt("last_id") + 1;
         } catch (SQLException e) {
-            throw new RuntimeException(e.getMessage());
+            System.out.println(e.getMessage());
+            return -1;
         }
     }
 
@@ -252,16 +249,14 @@ public class API {
                     WHERE account_email = ?
                 """;
 
-        try (
-                Connection conn = db.getConnection();
+        try (Connection conn = db.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sqlQueryString)) {
             stmt.setString(1, principal.email());
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
-                    folders.add(new Folder(
-                            rs.getInt("id"),
-                            rs.getString("name"),
-                            rs.getObject("parent_folder_id") != null ? rs.getInt("parent_folder_id") : null));
+                    folders.add(new Folder(rs.getInt("id"), rs.getString("name"),
+                            rs.getObject("parent_folder_id") != null ? rs.getInt("parent_folder_id")
+                                    : null));
                 }
             }
         } catch (SQLException e) {
@@ -282,17 +277,13 @@ public class API {
                 )
                 """;
 
-        try (
-                Connection conn = db.getConnection();
+        try (Connection conn = db.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sqlQueryString)) {
             stmt.setString(1, principal.email());
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
-                    studyItems.add(new StudyItem(
-                            rs.getInt("id"),
-                            rs.getInt("folder_id"),
-                            rs.getString("name"),
-                            rs.getString("description")));
+                    studyItems.add(new StudyItem(rs.getInt("id"), rs.getInt("folder_id"),
+                            rs.getString("name"), rs.getString("description")));
                 }
             }
         } catch (SQLException e) {
@@ -302,10 +293,9 @@ public class API {
     }
 
     public void createStudyItem(int folderId, String name, String description) {
-        try (
-                Connection conn = db.getConnection();
-                PreparedStatement createItem = conn
-                        .prepareStatement("INSERT INTO STUDY_ITEMS VALUES (?, ?, ?, ?, ?)")) {
+        try (Connection conn = db.getConnection();
+                PreparedStatement createItem =
+                        conn.prepareStatement("INSERT INTO STUDY_ITEMS VALUES (?, ?, ?, ?, ?)")) {
             int id = generateID("STUDY_ITEMS");
             createItem.setInt(1, id);
             createItem.setInt(2, folderId);
@@ -317,16 +307,16 @@ public class API {
             createItem.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();
-            throw new RuntimeException(e.getMessage());
+            System.out.println(e.getMessage());
         }
     }
 
     public StudyItem recomendStudyItem() {
-        try (
-                Connection conn = db.getConnection();
-                CallableStatement call = conn.prepareCall("{CALL RECOMMEND_STUDY_ITEM(?, NULL, ?, 3, ?)}");
-                PreparedStatement getItem = conn
-                        .prepareStatement("SELECT folder_id, name, description FROM STUDY_ITEMS WHERE id = ?")) {
+        try (Connection conn = db.getConnection();
+                CallableStatement call =
+                        conn.prepareCall("{CALL RECOMMEND_STUDY_ITEM(?, NULL, ?, 3, ?)}");
+                PreparedStatement getItem = conn.prepareStatement(
+                        "SELECT folder_id, name, description FROM STUDY_ITEMS WHERE id = ?")) {
 
             call.setString(1, principal.email());
             call.setBoolean(2, true);
@@ -337,14 +327,15 @@ public class API {
             getItem.setInt(1, outputID);
             ResultSet rs = getItem.executeQuery();
             if (!rs.next()) {
-                throw new RuntimeException("Unable to retrive study item");
+                System.out.println("Unable to retrive study item");
             }
             String name = rs.getString("name");
             String description = rs.getString("description");
             int folderID = rs.getInt("folder_id");
             return new StudyItem(outputID, folderID, name, description);
         } catch (SQLException e) {
-            throw new RuntimeException(e.getMessage());
+            System.out.println(e.getMessage());
+            return null;
         }
     }
 }
